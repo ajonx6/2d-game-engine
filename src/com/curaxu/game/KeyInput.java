@@ -29,7 +29,7 @@ public class KeyInput extends KeyAdapter {
 		keys[e.getKeyCode()] = false;
 	}
 
-	public static void tick() {
+	public static void update() {
 		for (int i = 0; i < NUM_KEYS; i++) {
 			if (binds.containsKey(i)) {
 				for (Input in : binds.get(i)) {

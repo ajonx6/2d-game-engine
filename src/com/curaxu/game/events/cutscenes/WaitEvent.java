@@ -1,5 +1,7 @@
 package com.curaxu.game.events.cutscenes;
 
+import com.curaxu.game.level.CameraManager;
+
 public class WaitEvent extends CutsceneEvent {
 	private double duration;
 	private double progress = 0.0;
@@ -8,9 +10,9 @@ public class WaitEvent extends CutsceneEvent {
 		this.duration = duration;
 	}
 
-	public void start() {}
+	public void start(CameraManager cameraManager) {}
 
-	public boolean tick(double delta) {
+	public boolean tick(double delta, CameraManager cameraManager) {
 		progress += delta / duration;
 		return progress >= 1.0;
 	}

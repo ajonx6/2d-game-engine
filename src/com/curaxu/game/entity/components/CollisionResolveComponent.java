@@ -5,6 +5,7 @@ import com.curaxu.game.entity.AABBBox;
 import com.curaxu.game.entity.Collisions;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.level.Level;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,7 +28,7 @@ public abstract class CollisionResolveComponent extends Component {
 
 	public abstract void noCollisions(double delta);
 
-	public void tick(double delta) {
+	public void tick(double delta, Level level) {
 		// 	HashMap<Entity, Collisions.CollisionData> collisions = new HashMap<>();
 		// 	if (dynamic) collisions.putAll(Game.getInstance().level.getCollidedWithEntity(entity, tag, dynamic, delta));
 		// 	else {
@@ -38,9 +39,9 @@ public abstract class CollisionResolveComponent extends Component {
 		// 	}
 		List<Entity> collisions = new ArrayList<>();
 		if (dynamic)
-			collisions = Game.getInstance().level.getCollidedWithEntityNextFrame(entity, ((MoveComponent) entity.getComponent("Move")).getVelocity(), tag);
+			collisions = level.getCollidedWithEntityNextFrame(entity, ((MoveComponent) entity.getComponent("Move")).getVelocity(), tag);
 		else
-			collisions = Game.getInstance().level.getCollidedWithEntity(((AABBBoxComponent) entity.getComponent("AABBBox")).getBox(), tag);
+			collisions = level.getCollidedWithEntity(((AABBBoxComponent) entity.getComponent("AABBBox")).getBox(), tag);
 		
 		if (!collisions.isEmpty()) onCollision(collisions, delta);
 		else noCollisions(delta);

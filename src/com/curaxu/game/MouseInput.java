@@ -1,6 +1,7 @@
 package com.curaxu.game;
 
 import com.curaxu.game.entity.components.Input;
+import com.curaxu.game.level.Camera;
 
 import java.awt.event.*;
 import java.util.ArrayList;
@@ -27,8 +28,8 @@ public class MouseInput implements MouseListener, MouseMotionListener, MouseWhee
 		return new Vector(mx, my);
 	}
 
-	public static Vector getMouseWorldPos() {
-		return new Vector(mx / 2, my / 2).sub(Game.getInstance().getScreen().getOffset());
+	public static Vector getMouseWorldPos(Camera camera) {
+		return camera.screenToWorld(mx / 2.0, my / 2.0);
 	}
 
 	public void mousePressed(MouseEvent e) {
@@ -48,7 +49,7 @@ public class MouseInput implements MouseListener, MouseMotionListener, MouseWhee
 		scroll = e.getWheelRotation();
 	}
 
-	public static void tick() {
+	public static void update() {
 		for (int i = 0; i < NUM_BUTTONS; i++) {
 			if (binds.containsKey(i)) {
 				for (Input in : binds.get(i)) {

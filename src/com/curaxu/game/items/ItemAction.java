@@ -4,7 +4,7 @@ import com.curaxu.game.entity.Entity;
 import com.curaxu.game.level.Level;
 
 public interface ItemAction {
-	void onLeftClick(Entity user, Level level);
+	void onLeftClick(ItemUseContext context);
 	
-	void onRightClick(Entity user, Level level);
+	void onRightClick(ItemUseContext context);
 }

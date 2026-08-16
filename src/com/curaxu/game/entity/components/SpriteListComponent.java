@@ -7,6 +7,8 @@ import com.curaxu.game.graphics.AbstractSprite;
 import com.curaxu.game.graphics.LayeredSprite;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.graphics.Sprite;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,23 +19,24 @@ public class SpriteListComponent extends Component {
 	private HashMap<String, LayeredSprite> sprites = new HashMap<>();
 	private LayeredSprite currSprite;
 
+	@SafeVarargs
 	public SpriteListComponent(Entity entity, String initial, Pair<String, AbstractSprite>... sprites) {
 		super(entity);
 		for (Pair<String, AbstractSprite> p : sprites) {
 			this.sprites.put(p.getKey(), new LayeredSprite(p.getValue()));
 		}
 		currSprite = this.sprites.get(initial);
-		entity.setFootPosition(new Vector(currSprite.getWidth() / 2, currSprite.getHeight() - 2));
+		entity.setFootPosition(new Vector(currSprite.getWidth() / 2.0, currSprite.getHeight() - 2));
 	}
 
-	public void tick(double delta) {
+	public void tick(double delta, Level level) {
 		entity.setCenterWorldPos(entity.getWorldPos().add(new Vector(currSprite.getWidth(), currSprite.getHeight()).div(2)));
 		currSprite.tick(delta);
-		entity.setFootPosition(new Vector(currSprite.getWidth() / 2, currSprite.getHeight() - 2));
+		entity.setFootPosition(new Vector(currSprite.getWidth() / 2.0, currSprite.getHeight() - 2));
 	}
 
-	public void render(Screen screen) {
-		screen.render(Screen.ENTITY_LAYER, entity.getScreenPos(), currSprite);
+	public void render(Screen screen, Camera camera) {
+		screen.render(Screen.ENTITY_LAYER, camera.worldToScreen(entity.getWorldPos()), currSprite);
 	}
 
 	public void addToSprites(String name, Sprite sprite, int alpha, boolean overlay) {

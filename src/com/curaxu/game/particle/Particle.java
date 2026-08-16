@@ -5,9 +5,10 @@ import com.curaxu.game.Vector;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.graphics.Sprite;
 
+//TODO: ADD CAMERA TO THIS
+
 public class Particle {
 	private Vector worldPos;
-	private Vector screenPos;
 	private double size;
 	private int colour;
 	private double speed;
@@ -20,7 +21,6 @@ public class Particle {
 
 	public Particle(Vector worldPos, double size, int colour, double speed, double direction, double deceleration, double life, boolean lifeDeterminesAlpha) {
 		this.worldPos = new Vector(worldPos);
-		this.screenPos = new Vector(worldPos);
 		this.size = size;
 		this.colour = colour;
 		this.speed = speed;
@@ -32,7 +32,6 @@ public class Particle {
 
 	public boolean tick(double delta) {
 		worldPos = worldPos.add(direction.mul(speed).mul(delta));
-		screenPos = worldPos.add(Game.getInstance().getScreen().getOffset());
 		speed -= deceleration * delta;
 		if (speed < 0) speed = 0;
 		alive += delta;
@@ -45,7 +44,7 @@ public class Particle {
 	}
 
 	public void render(Screen screen) {
-		screen.render(Screen.ENTITY_LAYER, screenPos.sub(size / 2.0), new Sprite(colour, (int) size, (int) size));
+		screen.render(Screen.ENTITY_LAYER, worldPos.add(size / -2.0), new Sprite(colour, (int) size, (int) size));
 		// screen.renderRect(screenPos.sub(size / 2.0), (int) size, (int) size, colour);
 	}
 
@@ -53,7 +52,4 @@ public class Particle {
 		return worldPos;
 	}
 
-	public Vector getScreenPos() {
-		return screenPos;
-	}
 }

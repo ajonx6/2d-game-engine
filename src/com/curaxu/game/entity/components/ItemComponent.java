@@ -3,9 +3,11 @@ package com.curaxu.game.entity.components;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.items.Item;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 
 public class ItemComponent extends Component {
-	private Item item;
+	private final Item item;
 	private boolean isPickedUp = false;
 
 	public ItemComponent(Entity entity, Item item) {
@@ -13,10 +15,10 @@ public class ItemComponent extends Component {
 		this.item = item;
 	}
 
-	public void tick(double delta) {}
+	public void tick(double delta, Level level) {}
 
-	public void render(Screen screen) {
-		screen.render(Screen.ENTITY_LAYER, entity.screenPos, item.getSprite());
+	public void render(Screen screen, Camera camera) {
+		screen.render(Screen.ENTITY_LAYER, camera.worldToScreen(entity.getWorldPos()), item.getSprite());
 	}
 
 	public boolean isPickedUp() {

@@ -27,6 +27,7 @@ public abstract class ParticleSystem {
     public abstract void tick(double delta);
 
     public void render(Screen screen) {
+        // TODO: CHECK BOUNDS
         for (Particle p : particles) {
             p.render(screen);
         }

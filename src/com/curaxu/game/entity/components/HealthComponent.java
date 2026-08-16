@@ -5,6 +5,8 @@ import com.curaxu.game.graphics.LayeredSprite;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.graphics.VisualEffect;
 import com.curaxu.game.items.Item;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 
 public class HealthComponent extends Component {
 	public static final double HEALTH_FLASH_TIME = 0.4;
@@ -23,7 +25,7 @@ public class HealthComponent extends Component {
 		this.currentHealth = maxHealth;
 	}
 
-	public boolean damage(int damage) {
+	public boolean damage(int damage, Level level) {
 		currentHealth -= damage;
 		healthFlashTimer = HEALTH_FLASH_TIME;
 		healthFlashActive = true;
@@ -31,14 +33,14 @@ public class HealthComponent extends Component {
 		if (currentHealth <= 0) {
 			currentHealth = 0;
 			if (entity.getComponent("Loot") != null) {
-				((LootComponent) entity.getComponent("Loot")).generateLoot();
+				((LootComponent) entity.getComponent("Loot")).generateLoot(level);
 			}
 			return true;
 		}
 		return false;
 	}
 
-	public void tick(double delta) {
+	public void tick(double delta, Level level) {
 		if (healthFlashActive) {
 			healthFlashTimer -= delta;
 			if (healthFlashTimer <= 0) {
@@ -48,7 +50,7 @@ public class HealthComponent extends Component {
 		}
 	}
 
-	public void render(Screen screen) {}
+	public void render(Screen screen, Camera camera) {}
 
 	public String getName() {
 		return "Health";

@@ -5,13 +5,6 @@ import com.curaxu.game.MouseInput;
 import com.curaxu.game.Vector;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.entity.components.HealthComponent;
-import com.curaxu.game.entity.components.MoveComponent;
-import com.curaxu.game.entity.components.SpriteListComponent;
-import com.curaxu.game.graphics.LayeredSprite;
-import com.curaxu.game.graphics.VisualEffect;
-import com.curaxu.game.level.Level;
-
-import java.util.List;
 
 public class SwingAction implements ItemAction {
 	public static final double BACKWARDS = 15.0;
@@ -28,16 +21,16 @@ public class SwingAction implements ItemAction {
 		this.damage = damage;
 	}
 
-	public void onLeftClick(Entity user, Level level) {
-		Vector userToMouse = MouseInput.getMouseWorldPos().sub(user.getCenterWorldPos());
-		Vector focalPoint = user.getCenterWorldPos().sub(userToMouse.normalize().mul(BACKWARDS));
+	public void onLeftClick(ItemUseContext context) {
+		Vector userToMouse = MouseInput.getMouseWorldPos(context.getCamera()).sub(context.getUser().getCenterWorldPos());
+		Vector focalPoint = context.getUser().getCenterWorldPos().sub(userToMouse.normalize().mul(BACKWARDS));
 
-		for (Entity e : level.getEntities("(sheep)|(npc)")) {
+		for (Entity e : context.getLevel().getEntities("(sheep)|(npc)")) {
 			Vector focalToEntity = e.getWorldPos().sub(focalPoint);
 			if (focalToEntity.length() <= range + BACKWARDS && userToMouse.normalize().dot(focalToEntity.normalize()) >= angleInDot) {
-				boolean killed = ((HealthComponent) e.getComponent("Health")).damage(1);
-				level.addEntity(Generator.generateBloodSplatter(e.getCenterWorldPos().getX(), e.getCenterWorldPos().getY()));
-				if (killed) level.prepareRemove(e);
+				boolean killed = ((HealthComponent) e.getComponent("Health")).damage(1, context.getLevel());
+				context.getLevel().addEntity(Generator.generateBloodSplatter(e.getCenterWorldPos().getX(), e.getCenterWorldPos().getY()));
+				if (killed) context.getLevel().prepareRemove(e);
 
 				// SpriteListComponent spriteListComponent = (SpriteListComponent) e.getComponent("SpriteList");
 				// List<LayeredSprite> sprites = spriteListComponent.getSprites();
@@ -48,5 +41,5 @@ public class SwingAction implements ItemAction {
 		}
 	}
 
-	public void onRightClick(Entity user, Level level) {}
+	public void onRightClick(ItemUseContext context) {}
 }

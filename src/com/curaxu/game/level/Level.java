@@ -8,10 +8,8 @@ import com.curaxu.game.entity.AABBBox;
 import com.curaxu.game.entity.Collisions;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.entity.components.AABBBoxComponent;
-import com.curaxu.game.entity.components.MoveComponent;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.particle.ParticleSystem;
-import com.sun.security.jgss.GSSUtil;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -30,12 +28,16 @@ public class Level {
 	private List<Entity> toRemove = new ArrayList<>();
 	private List<ParticleSystem> particleSystems = new ArrayList<>();
 
+	private CameraManager cameraManager;
+
 	public Level(int levelWidth, int levelHeight) {
 		this.levelWidth = levelWidth;
 		this.levelHeight = levelHeight;
 		this.tileIDs = new int[levelWidth * levelHeight];
 		this.tileSpriteIndices = new int[levelWidth * levelHeight];
 		Arrays.fill(tileSpriteIndices, -1);
+
+		this.cameraManager = new CameraManager();
 	}
 
 	public void initLevel() {
@@ -174,9 +176,8 @@ public class Level {
 	// }
 
 	public boolean tileInBounds(int x, int y) {
-		double xx = x * Game.TILE_SIZE + Game.getInstance().getScreen().getOffset().getX();
-		double yy = y * Game.TILE_SIZE + Game.getInstance().getScreen().getOffset().getY();
-		return xx >= -Game.TILE_SIZE && yy >= -Game.TILE_SIZE && xx < Game.PIXEL_WIDTH && yy < Game.PIXEL_HEIGHT;
+		Vector scrPos = cameraManager.getCamera().worldToScreen(x * Game.TILE_SIZE, y * Game.TILE_SIZE);
+		return scrPos.getX() >= -Game.TILE_SIZE && scrPos.getY() >= -Game.TILE_SIZE && scrPos.getX() < Game.PIXEL_WIDTH && scrPos.getY() < Game.PIXEL_HEIGHT;
 	}
 
 	public List<Entity> getCollidedWithPoint(int x, int y, String tag) {
@@ -248,9 +249,9 @@ public class Level {
 		return null;
 	}
 
-	public void tick(double delta) {
+	public void update(double delta) {
 		for (Entity e : entities) {
-			e.tick(delta);
+			e.tick(delta, this);
 		}
 
 		for (ParticleSystem p : particleSystems) {
@@ -267,18 +268,18 @@ public class Level {
 		// Comparator.comparingDouble(e -> e.getWorldFootPos().getY()));
 	}
 
-	public void render(Screen screen) {
+	public void render(Screen screen, Camera camera) {
 		for (int y = 0; y < levelHeight; y++) {
 			for (int x = 0; x < levelWidth; x++) {
 				if (!tileInBounds(x, y) || tileSpriteIndices[x + y * levelWidth] == -1 || getTileID(x, y) == 0)
 					continue;
 				Tile t = Tile.getTileByID(getTileID(x, y));
-				screen.render(Screen.TILE_LAYER, Game.getInstance().getScreen().getOffset().add(new Vector(x * Game.TILE_SIZE, y * Game.TILE_SIZE)), t.getSprites()[tileSpriteIndices[x + y * levelWidth]]);
+				screen.render(Screen.TILE_LAYER, cameraManager.getCamera().worldToScreen(x * Game.TILE_SIZE, y * Game.TILE_SIZE), t.getSprites()[tileSpriteIndices[x + y * levelWidth]]);
 			}
 		}
 
 		for (Entity e : entities) {
-			e.render(screen);
+			e.render(screen, cameraManager.getCamera());
 		}
 
 		for (ParticleSystem p : particleSystems) {
@@ -294,6 +295,11 @@ public class Level {
 
 	public List<Entity> getEntities(String regexTag) {
 		return entities.stream().filter(e -> e.tag.matches(regexTag)).toList();
+	}
+
+	public List<Entity> getCameraEntities() {
+		System.out.println(entities.stream().filter(e -> e.hasComponents("Camera")).toList().size());
+		return entities.stream().filter(e -> e.hasComponents("Camera")).toList();
 	}
 
 	public void prepareRemove(Entity e) {
@@ -314,5 +320,9 @@ public class Level {
 
 	public int getHeight() {
 		return levelHeight;
+	}
+
+	public CameraManager getCameraManager() {
+		return cameraManager;
 	}
 }

@@ -1,48 +1,47 @@
 package com.curaxu.game.entity.components;
 
 import com.curaxu.game.Game;
+import com.curaxu.game.GameWindow;
 import com.curaxu.game.Vector;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 
 public class CameraComponent extends Component {
-	public static CameraComponent activeCamera;
-	public static Vector cameraPosition = new Vector();
-	public static Vector offset = new Vector();
-
-	private boolean active;
+	private final Camera camera;
+	private Vector offset = new Vector();
+	private boolean controlled = false;
 
 	public CameraComponent(Entity entity, boolean active) {
 		super(entity);
-		this.active = active;
-		if (active && activeCamera == null) {
-			activeCamera = this;
-			cameraPosition = entity.getCenterWorldPos().add(offset);
-		}
+
+		this.camera = new Camera(new Vector(), Game.PIXEL_WIDTH, Game.PIXEL_HEIGHT);
+		if (active) camera.setPosition(entity.getCenterWorldPos().add(offset));
 	}
 
-	public void tick(double delta) {
-		if (active) {
-			cameraPosition = entity.getCenterWorldPos().add(offset);
-			Game.getInstance().getScreen().setOffset(new Vector(Game.PIXEL_WIDTH / 2.0, Game.PIXEL_HEIGHT / 2.0).sub(cameraPosition));
-		}
+	public void tick(double delta, Level level) {
+		if (controlled) return;
+
+		camera.setPosition(entity.getCenterWorldPos().add(offset));
 	}
 
-	public void render(Screen screen) {}
+	public void render(Screen screen, Camera camera) {}
 
-	public boolean isActive() {
-		return active;
+	public Camera getCamera() {
+		return camera;
 	}
 
-	public void activate() {
-		if (activeCamera != null) return;
-		activeCamera = this;
-		active = true;
+	public Vector getOffset() {
+		return offset;
 	}
 
-	public void deactivate() {
-		if (activeCamera == this) activeCamera = null;
-		active = false;
+	public void setOffset(Vector offset) {
+		this.offset = offset;
+	}
+
+	public void setControlled(boolean controlled) {
+		this.controlled = controlled;
 	}
 
 	public String getName() {

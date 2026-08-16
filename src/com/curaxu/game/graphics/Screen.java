@@ -1,13 +1,8 @@
 package com.curaxu.game.graphics;
 
-import com.curaxu.game.Pair;
 import com.curaxu.game.Vector;
-import com.curaxu.game.graphics.text.CustomFont;
-import com.curaxu.game.graphics.text.Text;
 
-import java.awt.*;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 public class Screen {
@@ -20,7 +15,6 @@ public class Screen {
 	// public List<Pair<Sprite, Point>> textLayer = new ArrayList<>();
 	public List<List<SpriteData>> layers = new ArrayList<>();
 
-	private Vector offset = new Vector();
 	private int width, height;
 	private int[] pixels;
 
@@ -34,7 +28,7 @@ public class Screen {
 		}
 	}
 
-	public void tick() {
+	public void update() {
 		for (List<SpriteData> layer : layers) {
 			layer.clear();
 		}
@@ -203,14 +197,6 @@ public class Screen {
 		for (int i = 0; i < pixels.length; i++) {
 			setPixel(i, colour | 0xff000000);
 		}
-	}
-
-	public void setOffset(Vector v) {
-		offset = new Vector(v);
-	}
-
-	public Vector getOffset() {
-		return offset;
 	}
 
 	public int getWidth() {

@@ -20,12 +20,12 @@ import java.util.List;
 public class Item {
 	public static final Item WOOD = new Item("Wood", new Sprite("items/wood"), 32);
 	public static final Item EMPTY_VIAL = new Item("Empty Vial", new Sprite("items/empty_vial"), 16).addAction(new ItemAction() {
-		public void onLeftClick(Entity user, Level level) {
-			Game.getInstance().inventory.remove(Game.getInstance().hotbar.getSelected(), 0, 1);
-			Game.getInstance().inventory.addItemToStorage(BLOOD_VIAL);
+		public void onLeftClick(ItemUseContext context) {
+			context.getSource().remove(1);
+			context.getInventory().addItemToStorage(BLOOD_VIAL);
 		}
 
-		public void onRightClick(Entity user, Level level) {}
+		public void onRightClick(ItemUseContext context) {}
 	});
 	public static final Item BLOOD_VIAL = new Item("Blood Vial", new Sprite("items/blood_vial"), 16);
 	public static final Item SHINY = new Item("Shiny", new AnimatedSprite(new SpriteSheet("items/shiny", 32, 32)).setTimes(0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1), 32);
@@ -64,12 +64,12 @@ public class Item {
 		return this;
 	}
 
-	public void leftClick(Entity user, Level level) {
-		for (ItemAction action : actions) action.onLeftClick(user, level);
+	public void leftClick(ItemUseContext context) {
+		for (ItemAction action : actions) action.onLeftClick(context);
 	}
 
-	public void rightClick(Entity user, Level level) {
-		for (ItemAction action : actions) action.onRightClick(user, level);
+	public void rightClick(ItemUseContext context) {
+		for (ItemAction action : actions) action.onRightClick(context);
 	}
 
 	public static Entity createItemEntity(Item item, double x, double y) {
@@ -95,7 +95,6 @@ public class Item {
 		// 	public void noCollisions(double delta) {
 		// 	}
 		// });
-		Game.getInstance().level.addEntity(itemEntity);
 		return itemEntity;
 	}
 

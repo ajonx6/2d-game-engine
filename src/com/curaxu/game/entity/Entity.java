@@ -4,6 +4,8 @@ import com.curaxu.game.Game;
 import com.curaxu.game.Vector;
 import com.curaxu.game.entity.components.Component;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 import com.curaxu.game.level.Tile;
 
 import javax.sound.midi.SysexMessage;
@@ -15,7 +17,6 @@ public class Entity {
 	public String tag;
 	public Vector worldPos;
 	public Vector centerWorldPos;
-	public Vector screenPos;
 	public Vector footPos = new Vector();
 	public Tile standing;
 	public List<Component> components = new ArrayList<>();
@@ -26,7 +27,6 @@ public class Entity {
 	public Entity(double worldX, double worldY, String name, String tag) {
 		this.worldPos = new Vector(worldX, worldY);
 		this.centerWorldPos = new Vector(worldX, worldY);
-		this.screenPos = new Vector(worldX, worldY);
 		this.name = name;
 		this.tag = tag;
 	}
@@ -34,7 +34,6 @@ public class Entity {
 	public Entity(Vector worldPos, String name, String tag) {
 		this.worldPos = new Vector(worldPos);
 		this.centerWorldPos = new Vector(worldPos);
-		this.screenPos = new Vector(worldPos);
 		this.name = name;
 		this.tag = tag;
 	}
@@ -44,31 +43,33 @@ public class Entity {
 		e.parent = this;
 	}
 
-	public void tick(double delta) {
-		standing = Tile.getTileByID(Game.getInstance().getLevel().getTileIDAtWorldPos(worldPos.add(footPos)));
+	public void tick(double delta, Level level) {
+		standing = Tile.getTileByID(level.getTileIDAtWorldPos(worldPos.add(footPos)));
 
 		for (Component c : components) {
-			c.tick(delta);
+			c.tick(delta, level);
 		}
 
-		if (parent == null) screenPos = worldPos.add(Game.getInstance().getScreen().getOffset());
+		// TODO: REPLACE WITH CAMERA, ALSO HIERARCHY WORLDPOS SORT OUT
+		//
+		//		if (parent == null) screenPos = worldPos.add(screen.getOffset());
+		//
+		//		for (Entity e : children) {
+		//			e.screenPos = screenPos.add(e.worldPos);
+		//		}
 
 		for (Entity e : children) {
-			e.screenPos = screenPos.add(e.worldPos);
-		}
-
-		for (Entity e : children) {
-			e.tick(delta);
+			e.tick(delta, level);
 		}
 	}
 
-	public void render(Screen screen) {
+	public void render(Screen screen, Camera camera) {
 		for (Component c : components) {
-			c.render(screen);
+			c.render(screen, camera);
 		}
 
 		for (Entity e : children) {
-			e.render(screen);
+			e.render(screen, camera);
 		}
 	}
 
@@ -94,6 +95,13 @@ public class Entity {
 		}
 	}
 
+	public boolean hasComponents(String name) {
+		for (Component comp : components) {
+			if (comp.getName().equals(name)) return true;
+		}
+		return false;
+	}
+
 	public Vector getCenterWorldPos() {
 		return centerWorldPos;
 	}
@@ -104,10 +112,6 @@ public class Entity {
 
 	public Vector getWorldPos() {
 		return worldPos;
-	}
-
-	public Vector getScreenPos() {
-		return screenPos;
 	}
 
 	public String getTag() {
@@ -130,7 +134,6 @@ public class Entity {
 		return "Entity{" +
 				"worldPos=" + worldPos +
 				", centerWorldPos=" + centerWorldPos +
-				", screenPos=" + screenPos +
 				", footPos=" + footPos +
 				", tag='" + tag + '\'' +
 				", standing=" + standing +

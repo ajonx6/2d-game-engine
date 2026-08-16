@@ -3,6 +3,8 @@ package com.curaxu.game.entity.components;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.items.Item;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,11 +24,11 @@ public class LootComponent extends Component {
 		return this;
 	}
 
-	public void tick(double delta) {}
+	public void tick(double delta, Level level) {}
 
-	public void render(Screen screen) {}
+	public void render(Screen screen, Camera camera) {}
 
-	public void generateLoot() {
+	public void generateLoot(Level level) {
 		List<Item> loot = new ArrayList<>();
 		for (LootDrop drop : lootDropList) {
 			for (int i = 0; i < drop.minAmount; i++) {
@@ -38,7 +40,8 @@ public class LootComponent extends Component {
 		}
 
 		for (Item item : loot) {
-			Item.createItemEntity(item, entity.getCenterWorldPos().getX() - 32 + RANDOM.nextInt(64), entity.getCenterWorldPos().getY() - 32 + RANDOM.nextInt(64));
+			Entity itemEntity = Item.createItemEntity(item, entity.getCenterWorldPos().getX() - 32 + RANDOM.nextInt(64), entity.getCenterWorldPos().getY() - 32 + RANDOM.nextInt(64));
+			level.addEntity(itemEntity);
 		}
 	}
 

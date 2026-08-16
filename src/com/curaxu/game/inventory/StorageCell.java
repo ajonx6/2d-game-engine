@@ -95,6 +95,11 @@ public class StorageCell {
 		this.amt = amt;
 	}
 
+	public void remove(int n){
+		amt -= n;
+		if (amt <= 0) reset();
+	}
+
 	public void setItemAmount(Item item, int amt) {
 		this.item = item;
 		this.amt = amt;

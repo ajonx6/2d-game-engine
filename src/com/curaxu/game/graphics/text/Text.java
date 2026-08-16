@@ -4,6 +4,7 @@ import com.curaxu.game.Game;
 import com.curaxu.game.Vector;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.graphics.Sprite;
+import com.curaxu.game.level.Camera;
 
 public class Text {
 	private CustomFont font;
@@ -19,14 +20,14 @@ public class Text {
 		this.screenPos = screenPos;
 	}
 
-	public void render(Screen screen) {
+	public void render(Screen screen, Camera camera) {
 		int currx = 0;
 		for (int i = 0; i < text.length(); i++) {
 			Sprite charSprite = font.getSprite(text.charAt(i));
 			if (charSprite == null) currx += 8;
 			else {
 				Vector position = new Vector(x + currx, y - charSprite.getHeight());
-				if (!screenPos) position = position.add(Game.getInstance().getScreen().getOffset());
+				if (!screenPos) position = camera.worldToScreen(position);
 				screen.render(Screen.UI_LAYER, position, charSprite);
 				currx += charSprite.getWidth() + 1;
 			}

@@ -8,6 +8,8 @@ import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.AbstractSprite;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.graphics.Sprite;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 
 public class AABBBoxComponent extends Component {
 	private AABBBox box;
@@ -35,13 +37,13 @@ public class AABBBoxComponent extends Component {
 		box = new AABBBox(entity.getWorldPos(), offset, spriteListComponent.getCurrentSprite());
 	}
 
-	public void tick(double delta) {
+	public void tick(double delta, Level level) {
 		box.setWorldPosition(entity.getWorldPos());
 	}
 
-	public void render(Screen screen) {
+	public void render(Screen screen, Camera camera) {
 		if (Settings.debugMode) {
-			screen.render(Screen.DEBUG_LAYER, box.getAbsolutePosition().add(Game.getInstance().getScreen().getOffset()), new Sprite(hasCollided ? collideColour : uncollideColour, (int) box.getWidth(), (int) box.getHeight()));
+			screen.render(Screen.DEBUG_LAYER, camera.worldToScreen(box.getAbsolutePosition()), new Sprite(hasCollided ? collideColour : uncollideColour, (int) box.getWidth(), (int) box.getHeight()));
 		}
 	}
 

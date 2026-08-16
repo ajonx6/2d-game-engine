@@ -3,33 +3,39 @@ package com.curaxu.game.entity.components;
 import com.curaxu.game.Game;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 import com.curaxu.game.util.Timer;
 
+import java.util.Random;
+
 public class RandomWalkComponent extends Component {
-    private MoveComponent move;
-    private Timer timer;
+	private static final Random RANDOM = new Random();
 
-    public RandomWalkComponent(Entity entity) {
-        super(entity, "SpriteList", "Move");
-        this.move = (MoveComponent) entity.getComponent("Move");
-        this.timer = new Timer(0, false);
-    }
+	private MoveComponent move;
+	private Timer timer;
 
-    public double generateTime() {
-        return 0.2 + Game.getInstance().getRandom().nextDouble();
-    }
+	public RandomWalkComponent(Entity entity) {
+		super(entity, "SpriteList", "Move");
+		this.move = (MoveComponent) entity.getComponent("Move");
+		this.timer = new Timer(0, false);
+	}
 
-    public void tick(double delta) {
-        if (timer.tick(delta)) {
-            timer.setTimeLength(generateTime());
-            move.setDx(Game.getInstance().getRandom().nextDouble() * 2 - 1);
-            move.setDy(Game.getInstance().getRandom().nextDouble() * 2 - 1);
-        }
-    }
+	public double generateTime() {
+		return 0.2 + RANDOM.nextDouble();
+	}
 
-    public void render(Screen screen) {}
+	public void tick(double delta, Level level) {
+		if (timer.tick(delta)) {
+			timer.setTimeLength(generateTime());
+			move.setDx(RANDOM.nextDouble() * 2 - 1, delta);
+			move.setDy(RANDOM.nextDouble() * 2 - 1, delta);
+		}
+	}
 
-    public String getName() {
-        return "RandomWalk";
-    }
+	public void render(Screen screen, Camera camera) {}
+
+	public String getName() {
+		return "RandomWalk";
+	}
 }

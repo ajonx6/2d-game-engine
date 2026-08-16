@@ -1,12 +1,12 @@
 package com.curaxu.game.entity.components;
 
 import com.curaxu.game.KeyInput;
-import com.curaxu.game.Time;
 import com.curaxu.game.Vector;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.Level;
 import com.curaxu.game.level.Tile;
-import org.w3c.dom.bootstrap.DOMImplementationRegistry;
 
 import java.awt.event.KeyEvent;
 
@@ -40,14 +40,14 @@ public class MoveComponent extends Component {
 		this.sprites = (SpriteListComponent) entity.getComponent("SpriteList");
 	}
 
-	private void getPlayerInput() {
+	private void getPlayerInput(double delta) {
 		direction = new Vector();
 		if (KeyInput.isDown(KeyEvent.VK_W)) direction.setY(-1);
 		if (KeyInput.isDown(KeyEvent.VK_S)) direction.setY(direction.getY() + 1);
 		if (KeyInput.isDown(KeyEvent.VK_A)) direction.setX(-1);
 		if (KeyInput.isDown(KeyEvent.VK_D)) direction.setX(direction.getX() + 1);
 
-		setVelocity();
+		setVelocity(delta);
 	}
 
 	public void move(double delta) {
@@ -65,8 +65,8 @@ public class MoveComponent extends Component {
 		}
 	}
 
-	public void tick(double delta) {
-		if (playerControls) getPlayerInput();
+	public void tick(double delta, Level level) {
+		if (playerControls) getPlayerInput(delta);
 
 		move(delta);
 		canMoveAllDirs();
@@ -119,16 +119,16 @@ public class MoveComponent extends Component {
 		else if (dir == 3) canMoveRight = value;
 	}
 
-	public void render(Screen screen) {}
+	public void render(Screen screen, Camera camera) {}
 
-	public void setDx(double dx) {
+	public void setDx(double dx, double delta) {
 		this.direction = new Vector(dx, direction.getY());
-		setVelocity();
+		setVelocity(delta);
 	}
 
-	public void setDy(double dy) {
+	public void setDy(double dy, double delta) {
 		this.direction = new Vector(direction.getX(), dy);
-		setVelocity();
+		setVelocity(delta);
 	}
 
 	public double getCurrentMoveSpeed() {
@@ -150,7 +150,7 @@ public class MoveComponent extends Component {
 	public int getCurrState() {
 		return currState;
 	}
-	
+
 	public void setState(int state) {
 		this.currState = state;
 	}
@@ -163,8 +163,8 @@ public class MoveComponent extends Component {
 		return velocity;
 	}
 
-	public void setVelocity() {
-		velocity = direction.normalize().mul(currentMoveSpeed).mul(Time.getFrameTimeInSeconds());
+	private void setVelocity(double delta) {
+		velocity = direction.normalize().mul(currentMoveSpeed).mul(delta);
 	}
 
 	public void setVelocity(Vector vel) {

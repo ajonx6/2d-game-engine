@@ -1,7 +1,10 @@
 package com.curaxu.game.events.cutscenes;
 
-public abstract class CutsceneEvent {
-	public abstract void start();
+import com.curaxu.game.level.Camera;
+import com.curaxu.game.level.CameraManager;
 
-	public abstract boolean tick(double delta);
+public abstract class CutsceneEvent {
+	public abstract void start(CameraManager cameraManager);
+
+	public abstract boolean tick(double delta, CameraManager cameraManager);
 }
