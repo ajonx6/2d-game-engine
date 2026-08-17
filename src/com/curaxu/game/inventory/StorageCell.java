@@ -7,7 +7,8 @@ import com.curaxu.game.graphics.SpriteSheet;
 import com.curaxu.game.items.Item;
 
 public class StorageCell {
-	public static final Sprite cell = new Sprite("ui/inventory_cell");
+	public static final Sprite CELL_SPRITE = new Sprite("ui/inventory_cell");
+	public static final Sprite SELECTED_CELL_SPRITE = new Sprite("ui/selected_cell");
 	public static final SpriteSheet digits = new SpriteSheet("ui/digits", 3, 5);
 
 	public static final int CELL_SIZE = 40;
@@ -15,9 +16,10 @@ public class StorageCell {
 	public static final int DIGIT_COLOR = 0xFFFFFFFF;
 
 	private int x, y;
-	private Vector position;
+	private Vector localPosition;
 	private Item item;
 	private int amt = 0;
+	private boolean selected = false;
 
 	public StorageCell(int x, int y) {
 		this.x = x;
@@ -29,20 +31,22 @@ public class StorageCell {
 		if (item != null) item.tick(delta);
 	}
 
-	public void render(Screen screen) {
-		render(screen, cell, position);
+	public void render(Screen screen, Vector storagePosition) {
+		render(screen, selected ? SELECTED_CELL_SPRITE : CELL_SPRITE, localPosition, storagePosition);
 	}
 
-	public void render(Screen screen, Sprite sprite, Vector position) {
-		screen.render(Screen.UI_LAYER, position, sprite);
+	public void render(Screen screen, Sprite sprite, Vector position, Vector storagePosition) {
+		screen.render(Screen.UI_LAYER, position.add(storagePosition), sprite);
+
 		if (item != null) {
-			Vector itemPos = position.add(new Vector(CELL_SIZE, CELL_SIZE).div(2)).sub(new Vector(item.getSprite().getWidth(), item.getSprite().getHeight()).div(2));
+			Vector itemPos = position.add(storagePosition).add(new Vector(CELL_SIZE, CELL_SIZE).div(2)).sub(new Vector(item.getSprite().getWidth(), item.getSprite().getHeight()).div(2));
 			item.render(screen, itemPos);
 
 			String strAmt = Integer.toString(amt);
-			int offset = (int) ((double) digits.getSpriteWidth() * (strAmt.length() % 2 == 1 ? strAmt.length() / 2 + 0.5 : strAmt.length() / 2));
-			int startX = (int) position.getX() + CELL_SIZE / 2 - offset;
-			int startY = (int) position.getY() + CELL_SIZE - 3 - digits.getSpriteHeight();
+			double offset = digits.getSpriteWidth() * (strAmt.length() % 2 == 1 ? strAmt.length() / 2.0 + 0.5 : strAmt.length() / 2.0);
+			double startX = position.getX() + storagePosition.getX() + CELL_SIZE / 2.0 - offset;
+			double startY = position.getY() + storagePosition.getY() + CELL_SIZE - 3 - digits.getSpriteHeight();
+
 			for (char c : strAmt.toCharArray()) {
 				int d = Character.getNumericValue(c);
 				Sprite s = digits.getSprite(d).coloured(0, 0, 0, DIGIT_COLOR);
@@ -53,7 +57,7 @@ public class StorageCell {
 	}
 
 	public void initPosition() {
-		this.position = new Vector((1 + x) * CELL_GAP + x * CELL_SIZE, (1 + y) * CELL_GAP + y * CELL_SIZE);
+		this.localPosition = new Vector((1 + x) * CELL_GAP + x * CELL_SIZE, (1 + y) * CELL_GAP + y * CELL_SIZE);
 	}
 
 	public void reset() {
@@ -79,6 +83,14 @@ public class StorageCell {
 		initPosition();
 	}
 
+	public Vector getGridPosition() {
+		return new Vector(x, y);
+	}
+
+	public Vector getLocalPosition() {
+		return localPosition;
+	}
+
 	public Item getItem() {
 		return item;
 	}
@@ -95,7 +107,15 @@ public class StorageCell {
 		this.amt = amt;
 	}
 
-	public void remove(int n){
+	public boolean selected() {
+		return selected;
+	}
+
+	public void selected(boolean selected) {
+		this.selected = selected;
+	}
+
+	public void remove(int n) {
 		amt -= n;
 		if (amt <= 0) reset();
 	}

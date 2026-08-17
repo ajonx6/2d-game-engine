@@ -56,12 +56,15 @@ public class SandboxLevel {
 		// ps2 = new CircleParticleSystem(new Vector(50, 50), 710, 20, pn2);
 
 		level.getCameraManager().setActiveCamera((CameraComponent) player.getComponent("Camera"));
+//		level.getCameraManager().getActiveCamera().setOffset(new Vector(random.nextInt(200) - 100, random.nextInt(200) - 100));
 
 		return level;
 	}
 
 	private static void createPlayer(int x, int y) {
 		player = Generator.generatePlayer(x, y);
+		Entity extra = Generator.generateExtra(-30, -30);
+		player.addChild(extra);
 		level.addEntity(player);
 	}
 

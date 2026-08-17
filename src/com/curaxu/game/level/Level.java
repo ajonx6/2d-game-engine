@@ -1,14 +1,14 @@
 package com.curaxu.game.level;
 
-import com.curaxu.game.Game;
-import com.curaxu.game.Generator;
-import com.curaxu.game.PerlinNoise2D;
+import com.curaxu.game.*;
 import com.curaxu.game.Vector;
 import com.curaxu.game.entity.AABBBox;
 import com.curaxu.game.entity.Collisions;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.entity.components.AABBBoxComponent;
+import com.curaxu.game.entity.components.StorageComponent;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.graphics.Sprite;
 import com.curaxu.game.particle.ParticleSystem;
 
 import javax.imageio.ImageIO;
@@ -23,12 +23,16 @@ public class Level {
 	private int[] tileSpriteIndices;
 	private Random random = new Random();
 
+	private Entity player = null, npc = null;
 	private List<Entity> entities = new ArrayList<>();
 	private HashMap<String, List<Entity>> entityMap = new HashMap<>();
 	private List<Entity> toRemove = new ArrayList<>();
 	private List<ParticleSystem> particleSystems = new ArrayList<>();
 
 	private CameraManager cameraManager;
+
+	private boolean showInventory = false;
+	private Vector invPosition = new Vector();
 
 	public Level(int levelWidth, int levelHeight) {
 		this.levelWidth = levelWidth;
@@ -265,10 +269,11 @@ public class Level {
 			else if (!e1.isOnFloor() && e2.isOnFloor()) return 1;
 			else return Double.compare(e1.getWorldFootPos().getY(), e2.getWorldFootPos().getY());
 		});
-		// Comparator.comparingDouble(e -> e.getWorldFootPos().getY()));
+
+		// entities.sort(Comparator.comparingDouble(e -> e.getWorldFootPos().getY()));
 	}
 
-	public void render(Screen screen, Camera camera) {
+	public void render(Screen screen, Camera camera, int windowWidth, int windowHeight) {
 		for (int y = 0; y < levelHeight; y++) {
 			for (int x = 0; x < levelWidth; x++) {
 				if (!tileInBounds(x, y) || tileSpriteIndices[x + y * levelWidth] == -1 || getTileID(x, y) == 0)
@@ -285,9 +290,25 @@ public class Level {
 		for (ParticleSystem p : particleSystems) {
 			p.render(screen);
 		}
+
+		renderInventory(screen, windowWidth, windowHeight);
+
+		// TODO: ADD AS DEBUG
+		// screen.render(Screen.UI_LAYER, MouseInput.getMousePosition().sub(10), Sprite.createCircle(10, 0xffff00ff));
+	}
+
+	public void renderInventory(Screen screen, int windowWidth, int windowHeight) {
+		StorageComponent component = ((StorageComponent) player.getComponent("Storage"));
+		if (showInventory) {
+			component.getStorage().render(screen, invPosition);
+			component.renderHeldItem(screen);
+		}
+		component.getHotbar().render(screen, windowWidth, windowHeight);
 	}
 
 	public void addEntity(Entity e) {
+		if (e.tag.equals("player")) player = e;
+		if (e.tag.equals("npc")) npc = e;
 		entities.add(e);
 		if (!entityMap.containsKey(e.tag)) entityMap.put(e.tag, new ArrayList<>());
 		entityMap.get(e.tag).add(e);
@@ -320,6 +341,26 @@ public class Level {
 
 	public int getHeight() {
 		return levelHeight;
+	}
+
+	public Entity getPlayer() {
+		return player;
+	}
+
+	public Entity getNpc() {
+		return npc;
+	}
+
+	public boolean showInventory() {
+		return showInventory;
+	}
+
+	public void showInventory(boolean showInventory) {
+		this.showInventory = showInventory;
+	}
+
+	public Vector getInvPosition() {
+		return invPosition;
 	}
 
 	public CameraManager getCameraManager() {

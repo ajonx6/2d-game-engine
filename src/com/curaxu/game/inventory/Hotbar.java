@@ -1,33 +1,39 @@
 package com.curaxu.game.inventory;
 
-import com.curaxu.game.Game;
 import com.curaxu.game.Vector;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.graphics.Sprite;
-import com.curaxu.game.graphics.SpriteSheet;
+import com.curaxu.game.items.Item;
+import com.curaxu.game.items.ItemUseContext;
 
 public class Hotbar {
 	public static final Sprite CELL_SPRITE = new Sprite("ui/inventory_cell");
-	public static final Sprite SELECTED_CELL_SPRITE = new Sprite("ui/selected_cell");
 	public static final int NUM_CELLS = 6;
 	public static final int CELL_SIZE = 40;
 	public static final int CELL_GAP = 2;
 
-	private Storage inventory;
+	private final Storage storage;
 	private int selected = 0;
 
-	public Hotbar(Storage inventory) {
-		this.inventory = inventory;
+	public Hotbar(Storage storage) {
+		this.storage = storage;
+		setSelected(0);
 	}
 
-	public void render(Screen screen) {
-		int x = Game.PIXEL_WIDTH / 2 - (CELL_GAP * (NUM_CELLS - 1) / 2) - CELL_SIZE * NUM_CELLS / 2;
-		int y = Game.PIXEL_HEIGHT - CELL_SIZE - CELL_GAP;
+	public void leftClick(ItemUseContext context) {
+		Item item = storage.getCell(selected, 0).getItem();
+		context.setSource(storage.getCell(selected, 0));
+		if (item != null) item.leftClick(context);
+	}
 
-		for (int i = 0; i < NUM_CELLS; i++) {
-			inventory.getCell(i, 0).render(screen, selected == i ? SELECTED_CELL_SPRITE : CELL_SPRITE, new Vector(x, y));
-			x += CELL_GAP + CELL_SIZE;
-		}
+	public void rightClick(ItemUseContext context) {
+		Item item = storage.getCell(selected, 0).getItem();
+		context.setSource(storage.getCell(selected, 0));
+		if (item != null) item.rightClick(context);
+	}
+
+	public void render(Screen screen, int windowWidth, int windowHeight) {
+		storage.render(screen, new Vector(windowWidth / 2.0 - (CELL_GAP * (NUM_CELLS - 1) / 2.0) - CELL_SIZE * NUM_CELLS / 2.0, windowHeight - CELL_SIZE - CELL_GAP));
 	}
 
 	public int getSelected() {
@@ -35,6 +41,8 @@ public class Hotbar {
 	}
 
 	public void setSelected(int selected) {
+		storage.getCell(this.selected, 0).selected(false);
 		this.selected = selected;
+		storage.getCell(this.selected, 0).selected(true);
 	}
 }

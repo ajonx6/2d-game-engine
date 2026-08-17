@@ -1,20 +1,14 @@
 package com.curaxu.game.items;
 
-import com.curaxu.game.Game;
 import com.curaxu.game.Pair;
 import com.curaxu.game.Vector;
-import com.curaxu.game.entity.Collisions;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.entity.components.AABBBoxComponent;
-import com.curaxu.game.entity.components.CollisionResolveComponent;
 import com.curaxu.game.entity.components.ItemComponent;
 import com.curaxu.game.entity.components.SpriteListComponent;
 import com.curaxu.game.graphics.*;
-import com.curaxu.game.inventory.StorageCell;
-import com.curaxu.game.level.Level;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class Item {

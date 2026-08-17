@@ -25,11 +25,7 @@ public class MouseInput implements MouseListener, MouseMotionListener, MouseWhee
 	}
 
 	public static Vector getMousePosition() {
-		return new Vector(mx, my);
-	}
-
-	public static Vector getMouseWorldPos(Camera camera) {
-		return camera.screenToWorld(mx / 2.0, my / 2.0);
+		return new Vector(mx / 2.0, my / 2.0);
 	}
 
 	public void mousePressed(MouseEvent e) {

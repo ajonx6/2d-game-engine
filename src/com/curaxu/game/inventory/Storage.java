@@ -1,5 +1,6 @@
 package com.curaxu.game.inventory;
 
+import com.curaxu.game.Vector;
 import com.curaxu.game.graphics.Screen;
 import com.curaxu.game.items.Item;
 
@@ -36,7 +37,7 @@ public class Storage {
 				return true;
 			}
 		}
-		
+
 		for (StorageCell cell : cells) {
 			if (cell.getItem() == null) {
 				cell.setItem(item);
@@ -44,7 +45,7 @@ public class Storage {
 				return true;
 			}
 		}
-		
+
 		return false;
 	}
 
@@ -55,32 +56,41 @@ public class Storage {
 		} else {
 			cells[x + y * width].setAmt(newAmt);
 		}
-		// for (StorageCell cell : cells) {
-		// 	if (item.equals(cell.getItem())) {
-		// 		cell.setAmt(cell.getAmt() - 1);
-		// 		if (cell.getAmt() == 0) cell.setItem(null);
-		// 	}
-		// }
 	}
 
 	public void setCellItem(int x, int y, Item item, int amt) {
 		cells[x + y * width].setItemAmount(item, amt);
 	}
 
+	public StorageCell getCellAt(Vector mousePos, Vector storagePosition) {
+		for (StorageCell cell : cells) {
+			Vector pos = storagePosition.add(cell.getLocalPosition());
+
+			if (mousePos.getX() >= pos.getX() && mousePos.getX() < pos.getX() + StorageCell.CELL_SIZE && mousePos.getY() >= pos.getY() && mousePos.getY() < pos.getY() + StorageCell.CELL_SIZE) return cell;
+		}
+		return null;
+	}
+
 	public void tick(double delta) {
 		for (StorageCell cell : cells) cell.tick(delta);
 	}
 
-	public void render(Screen screen) {
+	public void render(Screen screen, Vector storagePosition) {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
-				cells[x + y * width].render(screen);
+				cells[x + y * width].render(screen, storagePosition);
 			}
 		}
 	}
 
 	public StorageCell getCell(int x, int y) {
 		return cells[x + y * width];
+	}
+
+	public Storage getHotbar() {
+		Storage storage = new Storage(width, 1);
+		if (width >= 0) System.arraycopy(cells, 0, storage.cells, 0, width);
+		return storage;
 	}
 
 	public int getAmountOf(Item item) {

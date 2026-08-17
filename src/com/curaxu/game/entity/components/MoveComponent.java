@@ -70,7 +70,7 @@ public class MoveComponent extends Component {
 
 		move(delta);
 		canMoveAllDirs();
-		int tileId = entity.standing == null ? 0 : entity.standing.getId();
+		int tileId = level.getTileIDAtWorldPos(entity.getWorldFootPos());
 
 		if (canSwim && tileId == Tile.WATER.getId()) {
 			if (currState != SWIM || !dir.equals(prevDir)) {

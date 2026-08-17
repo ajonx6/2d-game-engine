@@ -35,7 +35,7 @@ public class GameRenderer {
 
 	public void render(Level level, Camera camera) {
 		screen.clear();
-		level.render(screen, camera);
+		level.render(screen, camera, Game.PIXEL_WIDTH, Game.PIXEL_HEIGHT);
 		//hotbar.render(screen);
 		//text.render(screen);
 		//if (showInventory) inventory.render(screen);

@@ -11,14 +11,14 @@ public class ItemUseContext {
 	private final Level level;
 	private final Camera camera;
 	private final Storage inventory;
-	private final StorageCell source;
 
-	public ItemUseContext(Entity user, Level level, Camera camera, Storage inventory, StorageCell source) {
+	private StorageCell source;
+
+	public ItemUseContext(Entity user, Level level, Camera camera, Storage inventory) {
 		this.user = user;
 		this.level = level;
 		this.camera = camera;
 		this.inventory = inventory;
-		this.source = source;
 	}
 
 	public Entity getUser() {
@@ -39,5 +39,9 @@ public class ItemUseContext {
 
 	public StorageCell getSource() {
 		return source;
+	}
+
+	public void setSource(StorageCell source) {
+		this.source = source;
 	}
 }

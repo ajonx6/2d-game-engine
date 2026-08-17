@@ -1,6 +1,5 @@
 package com.curaxu.game.events.cutscenes;
 
-import com.curaxu.game.level.Camera;
 import com.curaxu.game.level.CameraManager;
 
 import java.util.ArrayList;
@@ -30,6 +29,7 @@ public class Cutscene {
 			currEvent++;
 			if (currEvent >= events.size()) {
 				active = false;
+				cameraManager.getActiveCamera().setControlled(false);
 				return;
 			}
 			events.get(currEvent).start(cameraManager);

@@ -33,7 +33,6 @@ public class CameraMovementEvent extends CutsceneEvent {
 		if (progress >= 1.0) {
 			progress = 1.0;
 			cameraManager.getCamera().setPosition(endWorldPos);
-			cameraManager.getActiveCamera().setControlled(false);
 			return true;
 		}
 

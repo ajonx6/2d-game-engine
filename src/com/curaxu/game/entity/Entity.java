@@ -18,11 +18,10 @@ public class Entity {
 	public Vector worldPos;
 	public Vector centerWorldPos;
 	public Vector footPos = new Vector();
-	public Tile standing;
 	public List<Component> components = new ArrayList<>();
 	public List<Entity> children = new ArrayList<>();
 	public Entity parent;
-	public boolean onFloor = false;
+	public boolean onFloor;
 
 	public Entity(double worldX, double worldY, String name, String tag) {
 		this.worldPos = new Vector(worldX, worldY);
@@ -44,7 +43,7 @@ public class Entity {
 	}
 
 	public void tick(double delta, Level level) {
-		standing = Tile.getTileByID(level.getTileIDAtWorldPos(worldPos.add(footPos)));
+		//standing = Tile.getTileByID(level.getTileIDAtWorldPos(worldPos.add(footPos)));
 
 		for (Component c : components) {
 			c.tick(delta, level);
@@ -118,10 +117,6 @@ public class Entity {
 		return tag;
 	}
 
-	public Tile getStanding() {
-		return standing;
-	}
-
 	public void setFootPosition(Vector footPos) {
 		this.footPos = footPos;
 	}
@@ -130,25 +125,24 @@ public class Entity {
 		return worldPos.add(footPos);
 	}
 
+	public boolean isOnFloor() {
+		return onFloor;
+	}
+
+	public Entity onFloor() {
+		this.onFloor = true;
+		return this;
+	}
+
 	public String toString() {
 		return "Entity{" +
 				"worldPos=" + worldPos +
 				", centerWorldPos=" + centerWorldPos +
 				", footPos=" + footPos +
 				", tag='" + tag + '\'' +
-				", standing=" + standing +
 				", components=" + components +
 				", children=" + children +
 				", parent=" + parent +
 				'}';
-	}
-
-	public Entity onFloor() {
-		onFloor = true;
-		return this;
-	}
-
-	public boolean isOnFloor() {
-		return onFloor;
 	}
 }

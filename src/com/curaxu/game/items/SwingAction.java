@@ -22,7 +22,7 @@ public class SwingAction implements ItemAction {
 	}
 
 	public void onLeftClick(ItemUseContext context) {
-		Vector userToMouse = MouseInput.getMouseWorldPos(context.getCamera()).sub(context.getUser().getCenterWorldPos());
+		Vector userToMouse = MouseInput.getMousePosition();//(context.getCamera()).sub(context.getUser().getCenterWorldPos());
 		Vector focalPoint = context.getUser().getCenterWorldPos().sub(userToMouse.normalize().mul(BACKWARDS));
 
 		for (Entity e : context.getLevel().getEntities("(sheep)|(npc)")) {

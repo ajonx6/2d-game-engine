@@ -1,10 +1,22 @@
 package com.curaxu.game;
 
 import com.curaxu.game.entity.components.CameraComponent;
+import com.curaxu.game.entity.components.Component;
+import com.curaxu.game.entity.components.StorageComponent;
+import com.curaxu.game.events.cutscenes.CameraFollowEvent;
+import com.curaxu.game.events.cutscenes.CameraMovementEvent;
+import com.curaxu.game.events.cutscenes.Cutscene;
+import com.curaxu.game.events.cutscenes.WaitEvent;
+import com.curaxu.game.inventory.StorageCell;
+import com.curaxu.game.items.Item;
+import com.curaxu.game.items.ItemUseContext;
 import com.curaxu.game.level.Level;
 
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
+import java.security.Key;
 import java.util.Random;
+import java.util.concurrent.CancellationException;
 
 public class Game {
 	public static final int SCALE = 2;
@@ -24,12 +36,20 @@ public class Game {
 	private final GameInput input;
 	private final GameLoop gameLoop;
 
+	private Cutscene group;
+
 	public Game(GameWindow window) {
 		this.level = SandboxLevel.generate();
 		this.window = window;
 		this.renderer = new GameRenderer(window);
 		this.input = new GameInput(window.getCanvas());
 		this.gameLoop = new GameLoop(this, renderer);
+
+		group = new Cutscene(level.getCameraManager()).addEvent(new CameraMovementEvent(new Vector(0, 0), new Vector(100, 100), 4.0))
+				.addEvent(new WaitEvent(1.5))
+				.addEvent(new CameraMovementEvent(new Vector(100, 100), new Vector(250, 400), 1.5))
+				.addEvent(new CameraFollowEvent(level.getNpc(), 2.5))
+				.addEvent(new CameraMovementEvent(new Vector(250, 400), new Vector(0, 0), 1.0));
 	}
 
 	public void start() {
@@ -41,68 +61,80 @@ public class Game {
 		if (KeyInput.wasPressed(KeyEvent.VK_ENTER)) Settings.debugMode = !Settings.debugMode;
 
 		if (KeyInput.wasPressed(KeyEvent.VK_C)) {
-			level.getCameraManager().setActiveCamera((CameraComponent) level.getCameraEntities().get(random.nextInt(level.getCameraEntities().size())).getComponent("Camera"));
+			CameraComponent comp = (CameraComponent) level.getCameraEntities().get(random.nextInt(level.getCameraEntities().size())).getComponent("Camera");
+			level.getCameraManager().setActiveCamera(comp);
 		}
 
+		if (KeyInput.wasPressed(KeyEvent.VK_SPACE)) {
+			group.play();
+		}
+
+		if (KeyInput.wasPressed(KeyEvent.VK_E)) {
+			level.showInventory(!level.showInventory());
+		}
+
+		for (int numKey = KeyEvent.VK_1; numKey <= KeyEvent.VK_6; numKey++) {
+			StorageComponent comp = ((StorageComponent) level.getPlayer().getComponent("Storage"));
+			if (KeyInput.wasPressed(numKey)) comp.getHotbar().setSelected(numKey - KeyEvent.VK_1);
+		}
+
+		if (KeyInput.wasPressed(KeyEvent.VK_F)) {
+			StorageComponent comp = ((StorageComponent) level.getPlayer().getComponent("Storage"));
+			Item item = comp.getStorage().getCell(comp.getHotbar().getSelected(), 0).getItem();
+			item.tick(delta);
+			item.isEnchanted(!item.isEnchanted());
+		}
+		if (KeyInput.wasPressed(KeyEvent.VK_G)) {
+			StorageComponent comp = ((StorageComponent) level.getPlayer().getComponent("Storage"));
+			Item item = comp.getStorage().getCell(comp.getHotbar().getSelected(), 0).getItem();
+			item.tick(delta);
+			item.isFire(!item.isFire());
+		}
+		if (KeyInput.wasPressed(KeyEvent.VK_H)) {
+			StorageComponent comp = ((StorageComponent) level.getPlayer().getComponent("Storage"));
+			Item item = comp.getStorage().getCell(comp.getHotbar().getSelected(), 0).getItem();
+			item.tick(delta);
+			item.isSparkle(!item.isSparkle());
+		}
+
+		if (MouseInput.wasPressed(MouseEvent.BUTTON1)) handleLeftClick();
+		if (MouseInput.wasPressed(MouseEvent.BUTTON3)) handleRightClick();
+
+		((StorageComponent) level.getPlayer().getComponent("Storage")).getStorage().tick(delta);
 		renderer.update();
 		input.update();
+		group.tick(delta);
 		level.update(delta);
+	}
 
-		//		for (int numKey = KeyEvent.VK_1; numKey <= KeyEvent.VK_6; numKey++) {
-		//			if (KeyInput.wasPressed(numKey)) hotbar.setSelected(numKey - KeyEvent.VK_1);
-		//		}
-		//
-		//		if (KeyInput.wasPressed(KeyEvent.VK_SPACE)) {
-		//			// showInventory = !showInventory;
-		//			group.play();
-		//		}
+	private void handleLeftClick() {
+		StorageComponent storage = (StorageComponent) level.getPlayer().getComponent("Storage");
+		ItemUseContext context = new ItemUseContext(level.getPlayer(), level, level.getCameraManager().getCamera(), storage.getStorage());
 
-		// if (MouseInput.wasPressed(MouseEvent.BUTTON3)) {
-		// 	((CameraComponent) player.getComponent("Camera")).deactivate();
-		// 	// CameraComponent.activeCamera.deactivate();
-		// 	List<Entity> e = level.getEntities("npc");
-		// 	Entity picked = e.get(random.nextInt(e.size()));
-		// 	((CameraComponent) picked.getComponent("Camera")).activate();
-		// }
+		if (level.showInventory()) {
+			StorageCell cell = storage.getStorage().getCellAt(MouseInput.getMousePosition(), level.getInvPosition());
+			if (cell != null) {
+				storage.leftClick(cell);
+				return;
+			}
+		}
 
-		// if (KeyInput.wasPressed(KeyEvent.VK_L)) {
-		// 	sound.complete();
-		// }
-		// if (KeyInput.wasPressed(KeyEvent.VK_N)) {
-		// 	sound.cancel();
-		// }
+		storage.getHotbar().leftClick(context);
+	}
 
-		//		if (MouseInput.wasPressed(MouseEvent.BUTTON1)) {
-		//			if (inventory.getCell(hotbar.getSelected(), 0).getItem() != null)
-		//				inventory.getCell(hotbar.getSelected(), 0).getItem().leftClick(player, level);
-		//		}
-		//		if (MouseInput.wasPressed(MouseEvent.BUTTON3)) {
-		//			if (inventory.getCell(hotbar.getSelected(), 0).getItem() != null)
-		//				inventory.getCell(hotbar.getSelected(), 0).getItem().rightClick(player, level);
-		//		}
-		//
-		//		if (KeyInput.wasPressed(KeyEvent.VK_E)) {
-		//			inventory.getCell(hotbar.getSelected(), 0).getItem().isEnchanted(!inventory.getCell(hotbar.getSelected(), 0).getItem().isEnchanted());
-		//		}
-		//		if (KeyInput.wasPressed(KeyEvent.VK_I)) {
-		//			inventory.getCell(hotbar.getSelected(), 0).getItem().isSparkle(!inventory.getCell(hotbar.getSelected(), 0).getItem().isSparkle());
-		//		}
-		//		if (KeyInput.wasPressed(KeyEvent.VK_F)) {
-		//			inventory.getCell(hotbar.getSelected(), 0).getItem().isFire(!inventory.getCell(hotbar.getSelected(), 0).getItem().isFire());
-		//		}
-		//
-		//		SoundManager.tick(delta);
-		//		KeyInput.tick();
-		//		MouseInput.tick();
+	private void handleRightClick() {
+		StorageComponent storage = (StorageComponent) level.getPlayer().getComponent("Storage");
+		ItemUseContext context = new ItemUseContext(level.getPlayer(), level, level.getCameraManager().getCamera(), storage.getStorage());
 
+		if (level.showInventory()) {
+			StorageCell cell = storage.getStorage().getCellAt(MouseInput.getMousePosition(), level.getInvPosition());
+			if (cell != null) {
+				storage.rightClick(cell);
+				return;
+			}
+		}
 
-		//		screen.tick();
-		//		group.tick(delta);
-		//		level.tick(delta);
-		//		level.removeEntities();
-		//		inventory.tick(delta);
-
-		//=======================================
+		storage.getHotbar().rightClick(context);
 	}
 
 	public Level getLevel() {

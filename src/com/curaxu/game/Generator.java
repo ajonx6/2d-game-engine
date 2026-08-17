@@ -6,6 +6,7 @@ import com.curaxu.game.entity.components.*;
 import com.curaxu.game.graphics.AnimatedSprite;
 import com.curaxu.game.graphics.Sprite;
 import com.curaxu.game.graphics.SpriteSheet;
+import com.curaxu.game.inventory.StorageCell;
 import com.curaxu.game.items.Item;
 
 import java.util.ArrayList;
@@ -85,18 +86,18 @@ public class Generator {
 		SpriteSheet playerSprites = new SpriteSheet("entities/player/player", 33, 48);
 		SpriteSheet playerSwimSprites = new SpriteSheet("entities/player/player_swim", 33, 40);
 		player.addComponent(new SpriteListComponent(player, "idle_down",
-				new Pair<>("idle_down", playerSprites.getSprite(1)),
-				new Pair<>("idle_left", playerSprites.getSprite(4)),
-				new Pair<>("idle_right", playerSprites.getSprite(7)),
-				new Pair<>("idle_up", playerSprites.getSprite(10)),
-				new Pair<>("walk_down", new AnimatedSprite(playerSprites.getSprite(0), playerSprites.getSprite(1), playerSprites.getSprite(2), playerSprites.getSprite(1)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_left", new AnimatedSprite(playerSprites.getSprite(3), playerSprites.getSprite(4), playerSprites.getSprite(5), playerSprites.getSprite(4)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_right", new AnimatedSprite(playerSprites.getSprite(6), playerSprites.getSprite(7), playerSprites.getSprite(8), playerSprites.getSprite(7)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_up", new AnimatedSprite(playerSprites.getSprite(9), playerSprites.getSprite(10), playerSprites.getSprite(11), playerSprites.getSprite(10)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("swim_down", playerSwimSprites.getSprite(0)),
-				new Pair<>("swim_left", playerSwimSprites.getSprite(1)),
-				new Pair<>("swim_right", playerSwimSprites.getSprite(2)),
-				new Pair<>("swim_up", playerSwimSprites.getSprite(3))
+													new Pair<>("idle_down", playerSprites.getSprite(1)),
+													new Pair<>("idle_left", playerSprites.getSprite(4)),
+													new Pair<>("idle_right", playerSprites.getSprite(7)),
+													new Pair<>("idle_up", playerSprites.getSprite(10)),
+													new Pair<>("walk_down", new AnimatedSprite(playerSprites.getSprite(0), playerSprites.getSprite(1), playerSprites.getSprite(2), playerSprites.getSprite(1)).setTimes(0.25, 0.25, 0.25, 0.25)),
+													new Pair<>("walk_left", new AnimatedSprite(playerSprites.getSprite(3), playerSprites.getSprite(4), playerSprites.getSprite(5), playerSprites.getSprite(4)).setTimes(0.25, 0.25, 0.25, 0.25)),
+													new Pair<>("walk_right", new AnimatedSprite(playerSprites.getSprite(6), playerSprites.getSprite(7), playerSprites.getSprite(8), playerSprites.getSprite(7)).setTimes(0.25, 0.25, 0.25, 0.25)),
+													new Pair<>("walk_up", new AnimatedSprite(playerSprites.getSprite(9), playerSprites.getSprite(10), playerSprites.getSprite(11), playerSprites.getSprite(10)).setTimes(0.25, 0.25, 0.25, 0.25)),
+													new Pair<>("swim_down", playerSwimSprites.getSprite(0)),
+													new Pair<>("swim_left", playerSwimSprites.getSprite(1)),
+													new Pair<>("swim_right", playerSwimSprites.getSprite(2)),
+													new Pair<>("swim_up", playerSwimSprites.getSprite(3))
 		));
 		// player.addComponent(new CollisionResolveComponent(player, "tree", true) {
 		// 	public void onCollision(List<Entity> collided, double delta) {
@@ -119,6 +120,11 @@ public class Generator {
 		player.addComponent(new MoveComponent(player, 150).setPlayerControls(true).canSwim(80));
 		player.addComponent(new AABBBoxComponent(player, new Vector(6, 31), 21, 17));// new Vector(0, 0)));
 		player.addComponent(new CameraComponent(player, true));
+		player.addComponent(new StorageComponent(player, 6, 3).addHotbar());
+		((StorageComponent) player.getComponent("Storage")).getStorage().addItemToStorage(Item.KUNAI, 1);
+		((StorageComponent) player.getComponent("Storage")).getStorage().addItemToStorage(Item.EMPTY_VIAL, 14);
+		((StorageComponent) player.getComponent("Storage")).getStorage().addItemToStorage(Item.SHINY, 4);
+		((StorageComponent) player.getComponent("Storage")).getStorage().addItemToStorage(Item.VOODOO, 1);
 
 		player.verifyComponents();
 		return player;
@@ -129,18 +135,18 @@ public class Generator {
 		SpriteSheet kingSprites = new SpriteSheet("entities/king/king", 37, 47);
 		SpriteSheet kingSwimSprites = new SpriteSheet("entities/king/king_swim", 37, 40);
 		king.addComponent(new SpriteListComponent(king, "idle_down",
-				new Pair<>("idle_down", kingSprites.getSprite(1)),
-				new Pair<>("idle_left", kingSprites.getSprite(4)),
-				new Pair<>("idle_right", kingSprites.getSprite(7)),
-				new Pair<>("idle_up", kingSprites.getSprite(10)),
-				new Pair<>("walk_down", new AnimatedSprite(kingSprites.getSprite(0), kingSprites.getSprite(1), kingSprites.getSprite(2), kingSprites.getSprite(1)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_left", new AnimatedSprite(kingSprites.getSprite(3), kingSprites.getSprite(4), kingSprites.getSprite(5), kingSprites.getSprite(4)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_right", new AnimatedSprite(kingSprites.getSprite(6), kingSprites.getSprite(7), kingSprites.getSprite(8), kingSprites.getSprite(7)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_up", new AnimatedSprite(kingSprites.getSprite(9), kingSprites.getSprite(10), kingSprites.getSprite(11), kingSprites.getSprite(10)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("swim_down", kingSwimSprites.getSprite(0)),
-				new Pair<>("swim_left", kingSwimSprites.getSprite(1)),
-				new Pair<>("swim_right", kingSwimSprites.getSprite(2)),
-				new Pair<>("swim_up", kingSwimSprites.getSprite(3))
+												  new Pair<>("idle_down", kingSprites.getSprite(1)),
+												  new Pair<>("idle_left", kingSprites.getSprite(4)),
+												  new Pair<>("idle_right", kingSprites.getSprite(7)),
+												  new Pair<>("idle_up", kingSprites.getSprite(10)),
+												  new Pair<>("walk_down", new AnimatedSprite(kingSprites.getSprite(0), kingSprites.getSprite(1), kingSprites.getSprite(2), kingSprites.getSprite(1)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												  new Pair<>("walk_left", new AnimatedSprite(kingSprites.getSprite(3), kingSprites.getSprite(4), kingSprites.getSprite(5), kingSprites.getSprite(4)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												  new Pair<>("walk_right", new AnimatedSprite(kingSprites.getSprite(6), kingSprites.getSprite(7), kingSprites.getSprite(8), kingSprites.getSprite(7)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												  new Pair<>("walk_up", new AnimatedSprite(kingSprites.getSprite(9), kingSprites.getSprite(10), kingSprites.getSprite(11), kingSprites.getSprite(10)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												  new Pair<>("swim_down", kingSwimSprites.getSprite(0)),
+												  new Pair<>("swim_left", kingSwimSprites.getSprite(1)),
+												  new Pair<>("swim_right", kingSwimSprites.getSprite(2)),
+												  new Pair<>("swim_up", kingSwimSprites.getSprite(3))
 		));
 		king.addComponent(new MoveComponent(king, 60).canSwim(25));
 		king.addComponent(new RandomWalkComponent(king));
@@ -158,18 +164,18 @@ public class Generator {
 		SpriteSheet sheepSprites = new SpriteSheet("entities/sheep/sheep", 27, 27);
 		SpriteSheet sheepSwimSprites = new SpriteSheet("entities/sheep/sheep_swim", 27, 23);
 		sheep.addComponent(new SpriteListComponent(sheep, "idle_down",
-				new Pair<>("idle_down", sheepSprites.getSprite(1)),
-				new Pair<>("idle_left", sheepSprites.getSprite(4)),
-				new Pair<>("idle_right", sheepSprites.getSprite(7)),
-				new Pair<>("idle_up", sheepSprites.getSprite(10)),
-				new Pair<>("walk_down", new AnimatedSprite(sheepSprites.getSprite(0), sheepSprites.getSprite(1), sheepSprites.getSprite(2), sheepSprites.getSprite(1)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_left", new AnimatedSprite(sheepSprites.getSprite(3), sheepSprites.getSprite(4), sheepSprites.getSprite(5), sheepSprites.getSprite(4)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_right", new AnimatedSprite(sheepSprites.getSprite(6), sheepSprites.getSprite(7), sheepSprites.getSprite(8), sheepSprites.getSprite(7)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("walk_up", new AnimatedSprite(sheepSprites.getSprite(9), sheepSprites.getSprite(10), sheepSprites.getSprite(11), sheepSprites.getSprite(10)).setTimes(0.25, 0.25, 0.25, 0.25)),
-				new Pair<>("swim_down", sheepSwimSprites.getSprite(0)),
-				new Pair<>("swim_left", sheepSwimSprites.getSprite(1)),
-				new Pair<>("swim_right", sheepSwimSprites.getSprite(2)),
-				new Pair<>("swim_up", sheepSwimSprites.getSprite(3))
+												   new Pair<>("idle_down", sheepSprites.getSprite(1)),
+												   new Pair<>("idle_left", sheepSprites.getSprite(4)),
+												   new Pair<>("idle_right", sheepSprites.getSprite(7)),
+												   new Pair<>("idle_up", sheepSprites.getSprite(10)),
+												   new Pair<>("walk_down", new AnimatedSprite(sheepSprites.getSprite(0), sheepSprites.getSprite(1), sheepSprites.getSprite(2), sheepSprites.getSprite(1)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												   new Pair<>("walk_left", new AnimatedSprite(sheepSprites.getSprite(3), sheepSprites.getSprite(4), sheepSprites.getSprite(5), sheepSprites.getSprite(4)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												   new Pair<>("walk_right", new AnimatedSprite(sheepSprites.getSprite(6), sheepSprites.getSprite(7), sheepSprites.getSprite(8), sheepSprites.getSprite(7)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												   new Pair<>("walk_up", new AnimatedSprite(sheepSprites.getSprite(9), sheepSprites.getSprite(10), sheepSprites.getSprite(11), sheepSprites.getSprite(10)).setTimes(0.25, 0.25, 0.25, 0.25)),
+												   new Pair<>("swim_down", sheepSwimSprites.getSprite(0)),
+												   new Pair<>("swim_left", sheepSwimSprites.getSprite(1)),
+												   new Pair<>("swim_right", sheepSwimSprites.getSprite(2)),
+												   new Pair<>("swim_up", sheepSwimSprites.getSprite(3))
 		));
 		sheep.addComponent(new MoveComponent(sheep, 50).canSwim(20));
 		sheep.addComponent(new RandomWalkComponent(sheep));
@@ -190,7 +196,7 @@ public class Generator {
 		for (int i = 0; i < numBloodSplatters; i++) {
 			Entity bloodSplatter = new Entity(-10 + RANDOM.nextInt(20), -10 + RANDOM.nextInt(20), "Blood " + i, "blood").onFloor();
 			bloodSplatter.addComponent(new SpriteListComponent(bloodSplatter, "default",
-					new Pair<>("default", Sprite.createCircle(2 + RANDOM.nextInt(6), 0xFF880808))));
+															   new Pair<>("default", Sprite.createCircle(2 + RANDOM.nextInt(6), 0xFF880808))));
 			bloodSplatter.verifyComponents();
 			bloodGroup.addChild(bloodSplatter);
 		}
@@ -201,11 +207,23 @@ public class Generator {
 	public static Entity generateTree(double x, double y) {
 		Entity tree = new Entity(x, y, "Tree", "tree");
 		tree.addComponent(new SpriteListComponent(tree, "static",
-				new Pair<>("static", new Sprite("entities/large_tree"))
+												  new Pair<>("static", new Sprite("entities/large_tree"))
 		));
 		tree.addComponent(new AABBBoxComponent(tree, new Vector(45, 89), 29, 62));
+		tree.addComponent(new ShadowComponent(tree, new Sprite("entities/large_tree_shadow"), new Vector(5, -14)));
 
 		tree.verifyComponents();
 		return tree;
+	}
+
+	public static Entity generateExtra(double x, double y) {
+		Entity extra = new Entity(x, y, "extra", "extra");
+		extra.addComponent(new SpriteListComponent(extra, "static",
+												   new Pair<>("static", Sprite.createCircle(5, 0xff00ffff))
+		));
+
+
+		extra.verifyComponents();
+		return extra;
 	}
 }

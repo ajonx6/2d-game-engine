@@ -5,6 +5,7 @@ import com.curaxu.game.GameWindow;
 import com.curaxu.game.Vector;
 import com.curaxu.game.entity.Entity;
 import com.curaxu.game.graphics.Screen;
+import com.curaxu.game.graphics.Sprite;
 import com.curaxu.game.level.Camera;
 import com.curaxu.game.level.Level;
 
@@ -22,11 +23,13 @@ public class CameraComponent extends Component {
 
 	public void tick(double delta, Level level) {
 		if (controlled) return;
-
 		camera.setPosition(entity.getCenterWorldPos().add(offset));
 	}
 
-	public void render(Screen screen, Camera camera) {}
+	public void render(Screen screen, Camera camera) {
+		// TODO: ADD AS DEBUG OPTION
+		// if (entity.tag.equals("player")) screen.render(Screen.UI_LAYER, camera.worldToScreen(camera.getPosition()), Sprite.createCircle(5, 0xffffff00));
+	}
 
 	public Camera getCamera() {
 		return camera;
